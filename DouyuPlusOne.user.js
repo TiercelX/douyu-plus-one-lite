@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         斗鱼弹幕 +1 轻量版
 // @namespace    https://github.com/TiercelX/douyu-plus-one-lite
-// @version      1.0.0
+// @version      1.0.1
 // @description  斗鱼直播间弹幕 +1、后台播放和自动选择最高可用画质。
 // @match        https://www.douyu.com/*
 // @match        https://douyu.com/*
@@ -223,15 +223,26 @@
         const button = document.createElement('div');
         button.setAttribute('role', 'button');
         button.dataset.dyLitePlus = '1';
-        button.style.cssText = 'all:initial;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none;cursor:pointer;min-width:30px;height:19px;margin-left:5px;border-radius:10px;background:#ff6100;color:white;font:bold 13px Arial;user-select:none;white-space:nowrap;pointer-events:auto';
+        button.style.cssText = 'all:initial;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none;cursor:pointer;min-width:64px;min-height:32px;border-radius:10px;background:#ff6100;color:white;font:bold 13px Arial;user-select:none;white-space:nowrap;pointer-events:auto';
         button.textContent = '+1';
         button.title = '发送同一条文字弹幕';
         button.addEventListener('pointerdown', event => event.stopPropagation());
         button.addEventListener('click', repeat);
-        // 放在原生菜单内部，避免最右侧被播放器裁切。
-        const first = row.querySelector(labelSelector);
-        if (first?.parentElement === row) first.after(button);
-        else row.prepend(button);
+        const actions = [...row.children];
+        const nativePlus = actions.find(el =>
+            [...el.classList].some(name => name.startsWith('danmuMenuAddOneButton-')) ||
+            /^(加一|[+＋]\s*1)$/.test(el.textContent.trim()));
+        const first = actions.find(el => el.matches(labelSelector));
+        if (nativePlus) {
+            // 保留斗鱼的原节点和事件，将橙色按钮放在原生「加一」的槽位。
+            nativePlus.replaceWith(button);
+            if (first && first !== nativePlus) first.after(nativePlus);
+            else button.after(nativePlus);
+        } else if (first) {
+            first.after(button);
+        } else {
+            row.prepend(button);
+        }
     }
 
     // 播放器可能在 document-start 后挂载，也可能在换房时整体替换。
@@ -251,7 +262,7 @@
     // 仅在初始化阶段等待播放器，不观察每一条经过的弹幕。
     function start() {
         if (document.getElementById('js-player-video') || /^\/\d+/.test(location.pathname)) {
-            showNotice('斗鱼 +1 轻量版 v1.0.0 已加载');
+            showNotice('斗鱼 +1 轻量版 v1.0.1 已加载');
         }
         let tries = 0;
         function findPlayer() {
