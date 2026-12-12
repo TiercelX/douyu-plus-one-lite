@@ -1,6 +1,8 @@
 # 斗鱼弹幕 +1 轻量版
 
-在斗鱼网页直播间使用的非官方 Tampermonkey 用户脚本。
+在斗鱼网页直播间使用的非官方 Tampermonkey 用户脚本。项目与斗鱼平台及 DouyuEx 作者无隶属或合作关系。
+
+## 功能
 
 - 悬停在视频画面里的文字弹幕上。橙色「+1」位于原生「加一」的位置，可通过原生输入框发送同样的文字。输入框已有草稿时会跳过，原生「加一」仍在菜单里。
 - 切到后台标签页时，尽量保持直播播放。效果取决于播放器和浏览器的休眠设置。
@@ -8,8 +10,18 @@
 
 ## 安装
 
-安装 Tampermonkey 后，打开 [DouyuPlusOne.user.js](https://raw.githubusercontent.com/TiercelX/douyu-plus-one-lite/main/DouyuPlusOne.user.js) 并确认安装。打开或刷新斗鱼直播间即可使用。已经安装其他版本时，请只启用其中一个。
+安装 Tampermonkey 后，打开或刷新直播间即可使用。已经安装其他版本时，请只启用其中一个。 [Greasy Fork 安装页](https://greasyfork.org/zh-CN/scripts/610499)
 
-脚本通过网页的播放器控件和原生弹幕输入框运行，不读取 Cookie，不发起跨站请求。
+## 权限与数据
 
-弹幕「+1」的交互参考了 [DouyuEx](https://github.com/qianjiachun/douyuEx)。
+脚本运行于 `www.douyu.com` 和 `douyu.com` 的网页主框架，使用 `@grant none`，不需要油猴的额外权限。后台播放会在直播正在播放时调整网页看到的可见性状态。自动画质使用播放器的原生画质菜单。
+
+点击橙色「+1」时，脚本读取悬停弹幕的文字，并通过斗鱼自己的发送按钮提交一条弹幕。发言仍适用斗鱼的登录要求和发送限制。脚本不读取 Cookie 或登录令牌，不保存弹幕，不自行发起网络请求，也不加载远程脚本。公开版不包含签到、领奖、关注或取关。
+
+## 使用与反馈
+
+请按平台规则使用，避免重复发言干扰他人。斗鱼对自动化工具的使用有限制。 [斗鱼用户注册协议](https://www.douyu.com/cms/detail/19762.shtml)
+
+反馈时可附浏览器版本、脚本版本和复现步骤。请勿提交 Cookie、登录令牌或含个人信息的截图。 [GitHub Issues](https://github.com/TiercelX/douyu-plus-one-lite/issues)
+
+弹幕「+1」的交互参考了 DouyuEx。 [参考项目](https://github.com/qianjiachun/douyuEx)

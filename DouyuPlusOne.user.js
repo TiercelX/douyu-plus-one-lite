@@ -1,8 +1,11 @@
 // ==UserScript==
 // @name         斗鱼弹幕 +1 轻量版
 // @namespace    https://github.com/TiercelX/douyu-plus-one-lite
-// @version      1.0.1
-// @description  斗鱼直播间弹幕 +1、后台播放和自动选择最高可用画质。
+// @version      1.0.2
+// @description  非官方斗鱼网页脚本。点击 +1 后用原生输入框发送一条弹幕，进房选最高可用的免费画质，切到后台时尽量保持播放。
+// @author       TiercelX
+// @homepageURL  https://github.com/TiercelX/douyu-plus-one-lite
+// @supportURL   https://github.com/TiercelX/douyu-plus-one-lite/issues
 // @match        https://www.douyu.com/*
 // @match        https://douyu.com/*
 // @run-at       document-start
@@ -262,7 +265,7 @@
     // 仅在初始化阶段等待播放器，不观察每一条经过的弹幕。
     function start() {
         if (document.getElementById('js-player-video') || /^\/\d+/.test(location.pathname)) {
-            showNotice('斗鱼 +1 轻量版 v1.0.1 已加载');
+            showNotice('斗鱼 +1 轻量版 v1.0.2 已加载');
         }
         let tries = 0;
         function findPlayer() {
