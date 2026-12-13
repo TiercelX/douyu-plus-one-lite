@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         斗鱼弹幕 +1 轻量版
 // @namespace    https://github.com/TiercelX/douyu-plus-one-lite
-// @version      1.0.2
-// @description  非官方斗鱼网页脚本。点击 +1 后用原生输入框发送一条弹幕，进房选最高可用的免费画质，切到后台时尽量保持播放。
+// @version      1.0.3
+// @description  非官方斗鱼网页脚本。弹幕 +1、后台播放、自动最高免费画质，以及右侧弹幕装饰精简。
 // @author       TiercelX
 // @homepageURL  https://github.com/TiercelX/douyu-plus-one-lite
 // @supportURL   https://github.com/TiercelX/douyu-plus-one-lite/issues
@@ -263,9 +263,69 @@
         document.querySelectorAll('[id="comment-dzjy-container"]').forEach(watch);
     }
     // 仅在初始化阶段等待播放器，不观察每一条经过的弹幕。
+    function setupSideChatDisplay() {
+        const storageKey = 'dy-plus-one-lite:trim-side-chat';
+        const style = document.createElement('style');
+        style.textContent = `
+            #js-player-barrage #js-barrage-list > .Barrage-listItem .Baby,
+            :root[data-dy-lite-trim-chat] #js-player-barrage #js-barrage-list > .Barrage-listItem
+            :is(.UserLevel, .TeamFansWrapper, .FansMedalWrap, img.ChatAchievement-image) {
+                display: none !important;
+            }
+        `;
+        document.head.append(style);
+
+        const label = document.createElement('label');
+        label.title = '隐藏右侧弹幕中的等级、粉丝牌和成就图标';
+        label.style.cssText = 'display:inline-flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer;font-size:12px';
+        const toggle = document.createElement('input');
+        toggle.type = 'checkbox';
+        toggle.style.margin = '0';
+        label.append(toggle, '精简右侧弹幕装饰');
+        function applyPreference(enabled) {
+            toggle.checked = enabled;
+            document.documentElement.toggleAttribute('data-dy-lite-trim-chat', enabled);
+        }
+        try {
+            applyPreference(localStorage.getItem(storageKey) === '1');
+        } catch {
+            applyPreference(false);
+        }
+        toggle.addEventListener('change', () => {
+            applyPreference(toggle.checked);
+            try {
+                localStorage.setItem(storageKey, toggle.checked ? '1' : '0');
+            } catch {
+                // 浏览器禁用站点存储时，开关在当前页面仍然有效。
+            }
+        });
+        window.addEventListener('storage', event => {
+            if (event.key === storageKey || event.key === null) applyPreference(event.newValue === '1');
+        });
+
+        let timer;
+        function mount() {
+            clearTimeout(timer);
+            let attempts = 0;
+            function find() {
+                const chat = document.getElementById('js-player-barrage');
+                const share = document.querySelector('[class^="shareButton__"]');
+                const toolbar = chat?.querySelector('.Barrage-toolbar');
+                if (chat && share) share.after(label);
+                else if (toolbar) toolbar.append(label);
+                else if (++attempts < 25) timer = setTimeout(find, 600);
+            }
+            find();
+        }
+        window.navigation?.addEventListener('currententrychange', mount);
+        window.addEventListener('pageshow', event => { if (event.persisted) mount(); });
+        mount();
+    }
+
     function start() {
+        setupSideChatDisplay();
         if (document.getElementById('js-player-video') || /^\/\d+/.test(location.pathname)) {
-            showNotice('斗鱼 +1 轻量版 v1.0.2 已加载');
+            showNotice('斗鱼 +1 轻量版 v1.0.3 已加载');
         }
         let tries = 0;
         function findPlayer() {
