@@ -28,3 +28,7 @@
 反馈时可附浏览器版本、脚本版本和复现步骤。请勿提交 Cookie、登录令牌或含个人信息的截图。 [GitHub Issues](https://github.com/TiercelX/douyu-plus-one-lite/issues)
 
 弹幕「+1」的交互参考了 DouyuEx。 [参考项目](https://github.com/qianjiachun/douyuEx)
+
+## 许可证
+
+本项目的原创脚本和文档采用 MIT 许可证。 [许可证全文](LICENSE)
