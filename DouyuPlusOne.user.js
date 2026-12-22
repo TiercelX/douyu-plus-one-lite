@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         斗鱼弹幕 +1 轻量版
 // @namespace    https://github.com/TiercelX/douyu-plus-one-lite
-// @version      1.0.4
+// @version      1.0.5
 // @description  非官方斗鱼网页脚本。弹幕 +1、后台播放、自动最高免费画质，以及右侧弹幕装饰精简。
 // @author       TiercelX
 // @homepageURL  https://github.com/TiercelX/douyu-plus-one-lite
@@ -61,7 +61,7 @@
     // 斗鱼按画质从高到低排列。每次进房只选一次，保留后续手动选择。
     function setupQuality() {
         const selector = '#js-player-controlbar :is([class^="rate-"],[class*=" rate-"])';
-        let room, timer, attempts, done, running, expected, verifiedAt, openedRate;
+        let room, timer, attempts, done, running, expected, verifyAfter;
         function schedule() {
             if (room === location.pathname) return;
             clearTimeout(timer);
@@ -70,8 +70,7 @@
             done = false;
             running = false;
             expected = null;
-            verifiedAt = 0;
-            openedRate = null;
+            verifyAfter = 0;
             queue(1200);
         }
         function queue(delay) {
@@ -87,32 +86,21 @@
                 attempts++;
                 return queue(1500);
             }
-            if (expected && current === expected) {
-                // 播放器启动时可能重新套用上次画质，留出稳定时间再结束。
-                verifiedAt ||= performance.now();
-                if (performance.now() - verifiedAt >= 4500) {
-                    done = true;
-                    return;
-                }
+            if (expected && current === expected && performance.now() < verifyAfter) {
                 return queue(1500);
             }
-            verifiedAt = 0;
             attempts++;
             const trigger = (type, relatedTarget) => label.dispatchEvent(
                 new MouseEvent(type, { bubbles: true, view: window, relatedTarget })
             );
-            // 避开用户打开的菜单。脚本此前打开的菜单若未自动关闭，先收起再试。
+            // 鼠标在菜单上时让用户操作。已经展开的菜单可以直接读取。
             if (rate.matches(':hover')) return queue(1500);
-            if (rate.querySelector('ul li')) {
-                if (openedRate === rate) trigger('mouseout', document.body);
-                return queue(1500);
-            }
             const openedFor = room;
+            const openMenu = !rate.querySelector('ul li');
             let clicked = false;
             running = true;
             try {
-                openedRate = rate;
-                trigger('mouseover', null);
+                if (openMenu) trigger('mouseover', null);
                 for (let wait = 0; wait < 6 && !rate.querySelector('ul li'); wait++) {
                     await new Promise(resolve => setTimeout(resolve, 100));
                 }
@@ -129,8 +117,15 @@
                     return;
                 }
                 if (best) {
-                    expected = best.textContent.trim();
-                    if (expected !== active) {
+                    const highest = best.textContent.trim();
+                    if (highest === expected && highest === active && performance.now() >= verifyAfter) {
+                        done = true;
+                        return;
+                    }
+                    // 启动时线路和可选档位可能还会变。稍后重新打开菜单核对列表。
+                    expected = highest;
+                    verifyAfter = performance.now() + 10000;
+                    if (highest !== active) {
                         clicked = true;
                         best.click();
                         // 原生点击负责关闭菜单，避免用 mouseout 打断切档。
@@ -138,7 +133,7 @@
                     }
                 }
             } finally {
-                if (!clicked && rate.isConnected && !rate.matches(':hover')) {
+                if (openMenu && !clicked && rate.isConnected && !rate.matches(':hover')) {
                     trigger('mouseout', document.body);
                 }
                 if (openedFor === room) {
@@ -326,7 +321,7 @@
     function start() {
         setupSideChatDisplay();
         if (document.getElementById('js-player-video') || /^\/\d+/.test(location.pathname)) {
-            showNotice('斗鱼 +1 轻量版 v1.0.4 已加载');
+            showNotice('斗鱼 +1 轻量版 v1.0.5 已加载');
         }
         let tries = 0;
         function findPlayer() {
