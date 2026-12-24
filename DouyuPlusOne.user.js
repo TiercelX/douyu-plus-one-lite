@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         斗鱼弹幕 +1 轻量版
 // @namespace    https://github.com/TiercelX/douyu-plus-one-lite
-// @version      1.0.5
+// @version      1.0.6
 // @description  非官方斗鱼网页脚本。弹幕 +1、后台播放、自动最高免费画质，以及右侧弹幕装饰精简。
 // @author       TiercelX
 // @homepageURL  https://github.com/TiercelX/douyu-plus-one-lite
@@ -91,7 +91,8 @@
             }
             attempts++;
             const trigger = (type, relatedTarget) => label.dispatchEvent(
-                new MouseEvent(type, { bubbles: true, view: window, relatedTarget })
+                // 油猴可能提供 window 代理，MouseEvent 的 view 不接受它。
+                new MouseEvent(type, { bubbles: true, relatedTarget })
             );
             // 鼠标在菜单上时让用户操作。已经展开的菜单可以直接读取。
             if (rate.matches(':hover')) return queue(1500);
@@ -321,7 +322,7 @@
     function start() {
         setupSideChatDisplay();
         if (document.getElementById('js-player-video') || /^\/\d+/.test(location.pathname)) {
-            showNotice('斗鱼 +1 轻量版 v1.0.5 已加载');
+            showNotice('斗鱼 +1 轻量版 v1.0.6 已加载');
         }
         let tries = 0;
         function findPlayer() {
